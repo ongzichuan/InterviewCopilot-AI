@@ -1,292 +1,226 @@
-# InterviewCopilot AI
+﻿# InterviewCopilot AI V3.0
 
 ## Overview
 
-InterviewCopilot AI is a personal AI-powered interview assistant built as a learning project to explore modern AI application development using Microsoft's Azure ecosystem.
+InterviewCopilot AI is a private desktop application developed for personal mock interview practice, with a focus on network engineering and IT infrastructure roles.
+
+The application combines real-time speech recognition, semantic question detection, retrieval-augmented generation (RAG), and conversational memory to generate contextual sample answers for learning and interview preparation.
+
+## Objectives
+
+- Improve technical interview preparation
+- Reinforce networking fundamentals
+- Practise technical troubleshooting scenarios
+- Improve verbal communication
+- Generate personalised practice answers
+- Explore real-time AI application architecture
+
+## V3.0 Features
+
+- Real-time speech transcription
+- Microphone and Stereo Mix input selection
+- Voice activity detection
+- AI-powered semantic question detection
+- Automatic mock practice answer generation
+- Local SQLite FTS5 knowledge retrieval
+- Contextual conversational memory
+- Follow-up question resolution
+- Duplicate question prevention
+- Streaming answer generation
+- Session performance monitoring
+- Audio input monitoring
+- Session reset and error handling
+- Manual and automatic practice modes
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming language | Python |
+| Desktop interface | CustomTkinter |
+| Speech recognition | gpt-live-transcribe |
+| Answer generation | gpt-5.4-mini |
+| Semantic detection | gpt-5.4-mini |
+| Real-time communication | WebSockets |
+| Voice activity detection | WebRTC VAD |
+| Audio processing | SoundDevice, NumPy, SciPy |
+| Knowledge retrieval | SQLite FTS5 |
+| Configuration | Python dotenv |
+| Version control | Git and GitHub |
+
+## Application Architecture
+
+Audio Input
+    |
+    v
+Audio Processing
+    |
+    v
+Voice Activity Detection
+    |
+    v
+Real-Time Speech Transcription
+    |
+    v
+Semantic Question Detection
+    |
+    v
+Duplicate Prevention
+    |
+    v
+Question Queue
+    |
+    v
+SQLite Knowledge Retrieval
+    |
+    v
+Conversational Memory
+    |
+    v
+AI Answer Generation
+    |
+    v
+Streaming Desktop Interface
+
+## Project Structure
+
+    InterviewCopilot-AI/
+    |-- main.py
+    |-- main_v3.py
+    |-- requirements.txt
+    |-- readme.md
+    |-- services/
+    |   |-- index_documents.py
+    |   |-- memory_service.py
+    |   |-- openai_service.py
+    |   |-- rag_service.py
+    |   |-- speech_service.py
+    |   |-- practice_audio_capture.py
+    |   |-- practice_pipeline.py
+    |   |-- practice_question_detector.py
+    |   |-- practice_question_queue.py
+    |   |-- semantic_question_detector.py
+    |   |-- session_monitor.py
+    |-- knowledge-base/
+    |-- data/
+    |-- .env
+    |-- .gitignore
 
-The project combines speech recognition, retrieval augmented generation (RAG), vector search, conversation memory, and large language models to generate personalized interview responses based on a private knowledge base.
+Personal knowledge-base documents, credentials, local
+databases and development backups are excluded from
+the current repository contents.
 
-The primary objective of this project was not to build a production recruitment tool, but to gain hands-on experience with AI concepts, Azure services, and end-to-end AI application architecture.
+## Installation
 
-This repository is kept private due to the personal nature of the knowledge base and interview-related content used during development.
+Create a Python virtual environment:
 
----
+    python -m venv venv
 
-## Project Goals
+Activate the environment:
 
-The project was designed to explore the following areas:
+    .\venv\Scripts\Activate.ps1
 
-* Azure Speech Services
-* Retrieval Augmented Generation (RAG)
-* Vector Search
-* Knowledge Base Design
-* Prompt Engineering
-* Conversation Memory
-* Real-time Audio Processing
-* Large Language Model Integration
-* AI Application Architecture
-* Human-AI Interaction Design
+Install dependencies:
 
-The application listens to spoken interview questions, retrieves relevant information from a personal knowledge base, and generates suggested interview responses in near real time.
+    python -m pip install -r requirements.txt
 
----
+Create a local .env file containing the required
+API credentials and application configuration.
 
-## High Level Architecture
+Prepare the private knowledge-base documents and
+build the local search index:
 
-Teams / Zoom / Google Meet
+    python .\services\index_documents.py
 
-↓
+## Running the Application
 
-Stereo Mix Audio Capture
+Launch V3:
 
-↓
+    python -u .\main_v3.py
 
-Azure Speech Service
+Launch the previous manual-mode application:
 
-↓
+    python -u .\main.py
 
-Live Transcription
+Press F9 to access V3 session monitoring.
 
-↓
+## Preliminary Performance Results
 
-Transcript Buffer
+| Metric | Observed Result |
+|---|---|
+| Semantic detection | 1.42 seconds |
+| Knowledge retrieval | 8 milliseconds |
+| First answer text | 1.09 seconds |
+| Complete answer generation | 1.98 seconds |
+| Empty transcript rate | 0 percent |
+| Reported errors | 0 |
+| Reported warnings | 0 |
 
-↓
+These preliminary measurements were collected from
+two short development sessions. They are not
+guaranteed performance benchmarks or complete
+end-to-end latency measurements.
 
-Conversation Memory
+## Version History
 
-↓
+### V1.0
 
-Azure AI Search
+- Azure Speech recognition
+- Azure AI Search knowledge retrieval
+- Desktop interface
+- AI answer generation
+- Conversation memory
 
-↓
+### V2.0
 
-Knowledge Base Retrieval
+- OpenAI speech recognition
+- Local SQLite knowledge retrieval
+- Updated networking knowledge base
+- Improved answer generation prompts
+- Streaming answers
+- Audio device selection
+- Performance measurements
 
-↓
+### V3.0
 
-OpenAI GPT
+- Real-time speech recognition
+- Voice activity detection
+- Semantic question classification
+- Automatic mock practice workflow
+- Contextual follow-up resolution
+- Duplicate prevention
+- Session monitoring
+- Improved session recovery
 
-↓
+## Privacy and Responsible Use
 
-Suggested Interview Response
+This application is intended for personal learning,
+consented mock interviews and environments where
+AI assistance is explicitly permitted.
 
----
+Audio and relevant text context are processed by
+external AI services. Knowledge-base retrieval is
+performed locally using SQLite.
 
-## Features
+Generated answers are practice examples and may
+contain inaccuracies. They must not be treated as
+verified personal experience.
 
-### Live Audio Capture
+## Known Limitations
 
-Captures interview audio directly from system audio using Stereo Mix.
+- Requires internet connectivity and API access
+- Performance depends on audio and network quality
+- One selected audio source is captured at a time
+- Speaker identification is not fully implemented
+- Complex conversational questions may be missed
+- Duplicate prevention primarily uses text matching
+- Extended stability requires further validation
 
-Supports:
+## Project Status
 
-* Microsoft Teams
-* Zoom
-* Google Meet
-* Mock interview videos
-* Other system audio sources
+V3.0 feature implementation completed.
 
-### Real-Time Speech Recognition
+Private release preparation in progress.
 
-Uses Azure Speech Services for continuous speech-to-text transcription.
-
-Features:
-
-* Continuous recognition
-* Real-time transcript updates
-* Live audio processing
-
-### Retrieval Augmented Generation (RAG)
-
-Uses Azure AI Search to retrieve relevant information from a private knowledge base before generating responses.
-
-Knowledge base sources include:
-
-* Resume
-* LinkedIn Profile
-* Career Story
-* Interview Profile
-* STAR Stories
-* Certifications
-* Project Documentation
-* Homelab Experience
-
-### Conversation Memory
-
-Stores previous questions and answers during an interview session.
-
-Benefits include:
-
-* Better context retention
-* Reduced repetitive answers
-* Improved follow-up question handling
-
-### Personalized Interview Responses
-
-Generates interview answers based on:
-
-* Personal work experience
-* Certifications
-* Technical projects
-* Career transition journey
-* Practical examples
-
-Responses are designed to sound natural and conversational rather than generic AI-generated content.
-
----
-
-## Azure Services Used
-
-### Azure Speech Service
-
-Used for:
-
-* Speech-to-text transcription
-* Continuous speech recognition
-* Real-time audio processing
-
-### Azure AI Search
-
-Used for:
-
-* Document indexing
-* Semantic retrieval
-* Context retrieval
-* Knowledge base search
-
-### Azure OpenAI
-
-Used for:
-
-* Interview answer generation
-* Context-aware response generation
-* Prompt engineering experiments
-
----
-
-## Technical Components
-
-### Python
-
-Core application language.
-
-### CustomTkinter
-
-Desktop graphical user interface.
-
-### Azure Cognitive Services Speech SDK
-
-Speech recognition and transcription.
-
-### Azure AI Search
-
-Knowledge retrieval and indexing.
-
-### OpenAI API
-
-Large language model integration.
-
-### SoundDevice
-
-Live audio capture.
-
-### NumPy
-
-Audio stream processing.
-
-### Threading and Queue Architecture
-
-Used to provide stable continuous audio streaming and processing.
-
----
-
-## Key Concepts Explored
-
-This project provided practical experience with:
-
-### Retrieval Augmented Generation (RAG)
-
-Understanding how AI systems retrieve relevant information before generating responses.
-
-### Vector Search
-
-Learning how embeddings and semantic search improve retrieval quality.
-
-### Prompt Engineering
-
-Designing prompts to generate personalized and natural interview responses.
-
-### AI Memory Systems
-
-Implementing session-based memory to improve conversational continuity.
-
-### Speech AI
-
-Building real-time speech-to-text workflows using Azure Speech Services.
-
-### AI Application Design
-
-Combining multiple Azure AI services into a single application architecture.
-
----
-
-## Learning Outcomes
-
-Through this project I gained practical exposure to:
-
-* Azure Speech Services
-* Azure AI Search
-* Azure OpenAI
-* Retrieval Augmented Generation
-* Semantic Search
-* Prompt Engineering
-* Conversation Memory Design
-* Real-Time Audio Processing
-* AI Application Development
-* End-to-End Azure AI Solution Architecture
-
-The project served as a practical extension of concepts learned through Microsoft's AI certification pathways, including:
-
-* AI-901 Azure AI Fundamentals
-* AI-103 Azure AI Engineer Associate
-* AI-200 Azure AI Developer learning path
-* AI-300 Machine Learning and AI Operations learning path
-
----
-
-## Educational Purpose
-
-This project was created for educational and portfolio learning purposes.
-
-The objective was to gain hands-on experience with modern AI concepts and Azure-native AI services while building a functional application that demonstrates:
-
-* AI integration
-* Retrieval systems
-* Speech AI
-* Prompt engineering
-* Knowledge-based response generation
-
-This project is not intended for commercial use and remains a private repository due to the personal knowledge base used during development.
-
----
-
-## Future Enhancements
-
-Potential future improvements include:
-
-* Multiple answer styles (Short, Technical, Executive)
-* Knowledge base management interface
-* Confidence scoring
-* Source attribution display
-* Enhanced memory management
-* Improved response ranking
-* Azure-native deployment architecture
-
----
-
-## Disclaimer
-
-This repository is maintained as a personal learning project focused on AI experimentation, Azure services, and practical implementation of Retrieval Augmented Generation architectures.
-
-The knowledge base used during development contains personal career information and is therefore not included in the repository.
+This project is maintained for personal learning
+and experimentation.

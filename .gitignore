@@ -1,34 +1,48 @@
+# Credentials
 .env
+.env.*
+!.env.example
 
+# Python environment
+venv/
+.venv/
 __pycache__/
 *.pyc
 
+# IDE
 .vscode/
 
+# Private knowledge base
 knowledge-base/
+knowledge-base-v1-backup/
 
+# Local databases
 data/
-
 index/
-
 vector_store/
-
-uploads/
-
 *.db
-
 *.sqlite
-
 *.sqlite3
 
-*.log
-
-stereo_test.wav
-
-test.wav
-
+# Audio and uploads
+uploads/
 audio/
+*.wav
+*.mp3
+*.m4a
 
+# Logs and temporary files
+*.log
 temp/
 
-.env.local
+# Local backups
+v1-code-backup/
+v2-code-backup/
+v2-stable-backup/
+requirements-old-backup/
+
+# Development archive
+development-archive/
+
+# Private screenshots
+screenshots/

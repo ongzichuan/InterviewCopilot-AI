@@ -1,92 +1,292 @@
-import os
-import uuid
-from dotenv import load_dotenv
-from azure.search.documents import SearchClient
-from azure.core.credentials import AzureKeyCredential
+import re
+import sqlite3
+
+from pathlib import Path
+from docx import Document
 from pypdf import PdfReader
 
-load_dotenv()
 
-endpoint = os.getenv("SEARCH_ENDPOINT")
-key = os.getenv("SEARCH_KEY")
-index_name = os.getenv("SEARCH_INDEX")
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-client = SearchClient(
-    endpoint=endpoint,
-    index_name=index_name,
-    credential=AzureKeyCredential(key)
-)
+KNOWLEDGE_DIR = BASE_DIR / "knowledge-base"
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "knowledge.db"
 
-documents = []
+CHUNK_SIZE = 1800
+CHUNK_OVERLAP = 200
 
-folder = "knowledge-base"
 
-for filename in os.listdir(folder):
+def read_document(filepath):
 
-    filepath = os.path.join(folder, filename)
+    extension = filepath.suffix.lower()
 
-    # Markdown files
-    if filename.lower().endswith(".md"):
+    if extension == ".md":
 
-        with open(filepath, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        documents.append(
-            {
-                "id": str(uuid.uuid4()),
-                "title": filename,
-                "content": content,
-                "category": "markdown"
-            }
+        return filepath.read_text(
+            encoding="utf-8-sig"
         )
 
-        print(f"Indexed Markdown: {filename}")
+    elif extension == ".pdf":
 
-    # PDF files
-    elif filename.lower().endswith(".pdf"):
+        reader = PdfReader(filepath)
 
-        try:
-            reader = PdfReader(filepath)
+        pages = []
 
-            content = ""
+        for page in reader.pages:
 
-            for page in reader.pages:
-                page_text = page.extract_text()
+            text = page.extract_text()
 
-                if page_text:
-                    content += page_text + "\n"
+            if text:
+                pages.append(text)
 
-            if content.strip():
+        return "\n\n".join(pages)
 
-                documents.append(
-                    {
-                        "id": str(uuid.uuid4()),
-                        "title": filename,
-                        "content": content,
-                        "category": "pdf"
-                    }
-                )
+    elif extension == ".docx":
 
-                print(f"Indexed PDF: {filename}")
+        document = Document(filepath)
 
-            else:
-                print(f"Skipped Empty PDF: {filename}")
+        paragraphs = []
 
-        except Exception as e:
-            print(f"Error reading PDF {filename}: {e}")
+        for paragraph in document.paragraphs:
 
-print(f"\nTotal documents prepared: {len(documents)}")
+            text = paragraph.text.strip()
 
-if documents:
+            if text:
 
-    result = client.upload_documents(documents)
+                if paragraph.style.name.startswith("Heading"):
+                    text = "## " + text
 
-    success_count = sum(
-        1 for r in result if r.succeeded
+                paragraphs.append(text)
+
+        for table in document.tables:
+
+            for row in table.rows:
+
+                values = [
+                    cell.text.strip()
+                    for cell in row.cells
+                ]
+
+                paragraphs.append(" | ".join(values))
+
+        return "\n\n".join(paragraphs)
+
+    return ""
+
+
+def split_sections(text):
+
+    sections = []
+
+    heading = "Overview"
+    lines = []
+
+    for line in text.splitlines():
+
+        if re.match(r"^#{1,6}\s+", line):
+
+            if lines:
+
+                content = "\n".join(lines).strip()
+
+                if content:
+                    sections.append((heading, content))
+
+            heading = line.lstrip("#").strip()
+            lines = []
+
+        else:
+
+            lines.append(line)
+
+    if lines:
+
+        content = "\n".join(lines).strip()
+
+        if content:
+            sections.append((heading, content))
+
+    return sections
+
+
+def split_chunks(text):
+
+    text = re.sub(r"\s+", " ", text).strip()
+
+    if not text:
+        return []
+
+    chunks = []
+    start = 0
+
+    while start < len(text):
+
+        end = min(
+            start + CHUNK_SIZE,
+            len(text)
+        )
+
+        if end < len(text):
+
+            space = text.rfind(
+                " ",
+                start + CHUNK_SIZE // 2,
+                end
+            )
+
+            if space > start:
+                end = space
+
+        chunk = text[start:end].strip()
+
+        if chunk:
+            chunks.append(chunk)
+
+        if end >= len(text):
+            break
+
+        start = max(
+            start + 1,
+            end - CHUNK_OVERLAP
+        )
+
+    return chunks
+
+
+def get_category(filename):
+
+    personal_files = {
+        "resume.docx",
+        "career_story.md",
+        "certifications.md",
+        "homelab.md",
+        "interview_profile.md",
+        "linkedin_profile.md",
+        "star_stories.md"
+    }
+
+    if filename.lower() in personal_files:
+        return "personal"
+
+    return "technical"
+
+
+def build_index():
+
+    if not KNOWLEDGE_DIR.exists():
+
+        raise FileNotFoundError(
+            "Knowledge base folder not found."
+        )
+
+    DATA_DIR.mkdir(
+        parents=True,
+        exist_ok=True
     )
 
-    print(f"\nSuccessfully uploaded: {success_count} documents")
+    records = []
+    total_documents = 0
 
-else:
+    for filepath in sorted(KNOWLEDGE_DIR.iterdir()):
 
-    print("\nNo documents found to upload.")
+        if not filepath.is_file():
+            continue
+
+        if filepath.suffix.lower() not in {
+            ".md", ".pdf", ".docx"
+        }:
+            continue
+
+        text = read_document(filepath)
+
+        if not text.strip():
+
+            raise ValueError(
+                f"No readable content: {filepath.name}"
+            )
+
+        sections = split_sections(text)
+
+        document_chunks = 0
+
+        for heading, content in sections:
+
+            chunks = split_chunks(content)
+
+            for chunk in chunks:
+
+                records.append(
+                    (
+                        filepath.name,
+                        heading,
+                        get_category(filepath.name),
+                        chunk
+                    )
+                )
+
+                document_chunks += 1
+
+        if document_chunks == 0:
+
+            raise ValueError(
+                f"No chunks created: {filepath.name}"
+            )
+
+        total_documents += 1
+
+        print(
+            f"Indexed: {filepath.name} "
+            f"({document_chunks} chunks)"
+        )
+
+    if not records:
+
+        raise ValueError(
+            "No documents available for indexing."
+        )
+
+    connection = sqlite3.connect(DB_PATH)
+
+    try:
+
+        with connection:
+
+            connection.execute(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS
+                knowledge USING fts5(
+                    source,
+                    heading,
+                    category UNINDEXED,
+                    content,
+                    tokenize='unicode61'
+                )
+                """
+            )
+
+            connection.execute(
+                "DELETE FROM knowledge"
+            )
+
+            connection.executemany(
+                """
+                INSERT INTO knowledge
+                (source, heading, category, content)
+                VALUES (?, ?, ?, ?)
+                """,
+                records
+            )
+
+    finally:
+
+        connection.close()
+
+    print("\nIndexing completed.")
+    print(f"Total documents: {total_documents}")
+    print(f"Total chunks: {len(records)}")
+    print(f"Database location: {DB_PATH}")
+
+
+if __name__ == "__main__":
+
+    build_index()

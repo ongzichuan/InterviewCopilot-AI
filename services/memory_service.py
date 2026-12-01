@@ -1,26 +1,72 @@
-conversation_history = []
+﻿import threading
+
+from collections import deque
+
+MAX_EXCHANGES = 20
+
+conversation_history = deque(
+    maxlen=MAX_EXCHANGES
+)
+
+memory_lock = threading.RLock()
 
 
 def add_exchange(question, answer):
-    conversation_history.append(
-        {
-            "question": question,
-            "answer": answer
-        }
-    )
 
-    if len(conversation_history) > 6:
-        conversation_history.pop(0)
+    with memory_lock:
+
+        conversation_history.append({
+            "question": question.strip(),
+            "answer": answer.strip()
+        })
 
 
-def get_memory_context():
-    if not conversation_history:
+def get_recent_exchanges(limit=6):
+
+    with memory_lock:
+
+        return [
+            dict(item)
+            for item in list(
+                conversation_history
+            )[-max(1, limit):]
+        ]
+
+
+def get_memory_context(limit=20):
+
+    exchanges = get_recent_exchanges(limit)
+
+    if not exchanges:
         return ""
 
-    memory_text = "Previous interview conversation:\n"
+    parts = [
+        "Previous mock interview practice exchanges.",
+        "Generated answers are study examples, not proof of personal experience."
+    ]
 
-    for item in conversation_history:
-        memory_text += f"\nInterviewer asked: {item['question']}\n"
-        memory_text += f"Candidate answered: {item['answer']}\n"
+    for item in exchanges:
 
-    return memory_text
+        parts.append(
+            f'Practice question: {item["question"]}'
+        )
+
+        parts.append(
+            f'AI-generated sample answer: {item["answer"]}'
+        )
+
+    return "\n\n".join(parts)
+
+
+def get_memory_count():
+
+    with memory_lock:
+
+        return len(conversation_history)
+
+
+def clear_memory():
+
+    with memory_lock:
+
+        conversation_history.clear()
