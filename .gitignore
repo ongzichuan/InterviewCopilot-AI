@@ -46,3 +46,20 @@ development-archive/
 
 # Private screenshots
 screenshots/
+
+v3-stable-backup/
+
+# V3.1 development backups
+v3-stable-backup/
+*.bak
+
+# V3.1 video testing
+test_meeting_windows.py
+test_meeting_video.py
+test_wgc_capture.py
+
+# Temporary video files
+*.mp4
+*.avi
+*.mkv
+*.webm
